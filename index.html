@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>TempleFlow — Crowd Intelligence System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══ HEADER ══════════════════════════════ -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🛕</div>
+    <div>
+      <div class="logo-text">TempleFlow</div>
+      <div class="logo-sub">Smart Crowd Intelligence System</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+    <div id="hdrTime">--:--:--</div>
+  </div>
+</header>
+
+<!-- ══ LAYOUT ══════════════════════════════ -->
+<div class="layout">
+
+  <!-- SIDEBAR NAV -->
+  <aside>
+    <div class="nav-section">Navigation</div>
+    <button class="nav-item active" onclick="showPage('dashboard',this)">
+      <span class="nav-icon">⚡</span>Dashboard
+    </button>
+    <button class="nav-item" onclick="showPage('today',this)">
+      <span class="nav-icon">📅</span>Today
+    </button>
+    <button class="nav-item" onclick="showPage('past',this)">
+      <span class="nav-icon">📊</span>Past Data
+    </button>
+    <div class="nav-section">Actions</div>
+    <button class="nav-item" onclick="showPage('alerts',this)">
+      <span class="nav-icon">🔔</span>Alerts
+    </button>
+    <button class="nav-item" onclick="showPage('chat',this)">
+      <span class="nav-icon">💬</span>Public Voice
+    </button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main>
+
+    <!-- ══ DASHBOARD ════════════════════════ -->
+    <div id="dashboard" class="page" style="display:block">
+      <div class="page-header">
+        <h2>Dashboard</h2>
+        <span class="page-sub">Live crowd monitoring</span>
+      </div>
+
+      <div class="dash-grid">
+
+        <!-- Hero crowd counter -->
+        <div class="card card-hero">
+          <div class="ring-wrap">
+            <svg width="160" height="160" viewBox="0 0 160 160">
+              <circle id="ringBg" cx="80" cy="80" r="65"/>
+              <circle id="ringFill" cx="80" cy="80" r="65"/>
+            </svg>
+            <div class="ring-center">
+              <div id="count">0</div>
+              <div class="ring-label">Inside</div>
+            </div>
+          </div>
+          <div class="hero-info">
+            <div class="hero-title">Current Crowd</div>
+            <div id="status" class="ok"><span class="status-dot2"></span>&nbsp;CLEAR</div>
+            <div id="heroDatetime"></div>
+          </div>
+        </div>
+
+        <!-- Capacity gauge -->
+        <div class="card card-capacity">
+          <div class="card-label">Capacity Usage</div>
+          <div class="cap-ring-mini">
+            <svg width="80" height="80" viewBox="0 0 80 80">
+              <circle fill="none" stroke="rgba(255,107,53,0.1)" stroke-width="8" cx="40" cy="40" r="35"/>
+              <circle id="capRingFill" cx="40" cy="40" r="35"/>
+            </svg>
+            <div class="cap-center">
+              <div class="cap-pct" id="capPct">0%</div>
+              <div class="cap-lbl">of 20</div>
+            </div>
+          </div>
+          <div class="cap-footer">MAX CAPACITY: 20</div>
+        </div>
+
+        <!-- Entry stat -->
+        <div class="card card-stat">
+          <div class="card-label">Total Entry</div>
+          <div class="stat-number g" id="entryDash">0</div>
+          <div class="stat-bar" style="color:var(--green);width:60%"></div>
+        </div>
+
+        <!-- Exit stat -->
+        <div class="card card-stat">
+          <div class="card-label">Total Exit</div>
+          <div class="stat-number r" id="exitDash">0</div>
+          <div class="stat-bar" style="color:var(--red);width:40%"></div>
+        </div>
+
+      </div><!-- /dash-grid -->
+
+      <div id="dashboardAlert"></div>
+    </div><!-- /dashboard -->
+
+    <!-- ══ TODAY ════════════════════════════ -->
+    <div id="today" class="page">
+      <div class="page-header">
+        <h2>Today's Progress</h2>
+        <span class="page-sub">Live entry &amp; exit count</span>
+      </div>
+      <div class="today-grid">
+        <div class="card card-stat">
+          <div class="card-label">Entry Count</div>
+          <div class="stat-number g" id="entry">0</div>
+          <div class="stat-bar" style="color:var(--green);width:70%"></div>
+        </div>
+        <div class="card card-stat">
+          <div class="card-label">Exit Count</div>
+          <div class="stat-number r" id="exit">0</div>
+          <div class="stat-bar" style="color:var(--red);width:50%"></div>
+        </div>
+        <div class="card card-stat">
+          <div class="card-label">Net Inside</div>
+          <div class="stat-number" id="netInside" style="color:var(--gold2)">0</div>
+          <div class="stat-bar" style="color:var(--gold);width:55%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAST DATA ════════════════════════ -->
+    <div id="past" class="page">
+      <div class="page-header">
+        <h2>Past Records</h2>
+        <span class="page-sub">Historical crowd data</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Day</th>
+              <th>Total Count</th>
+            </tr>
+          </thead>
+          <tbody id="pastTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ ALERTS ═══════════════════════════ -->
+    <div id="alerts" class="page">
+      <div class="page-header">
+        <h2>Emergency Alerts</h2>
+        <span class="page-sub">Dispatch response teams</span>
+      </div>
+      <div class="alert-grid">
+        <div class="alert-card hosp" onclick="hospitalAlert()">
+          <div class="alert-icon">🏥</div>
+          <div class="alert-title">Medical</div>
+          <div class="alert-desc">Request immediate medical assistance for devotees</div>
+          <button class="alert-btn-inner">▶ Alert Hospital</button>
+        </div>
+        <div class="alert-card pol" onclick="policeAlert()">
+          <div class="alert-icon">👮</div>
+          <div class="alert-title">Security</div>
+          <div class="alert-desc">Notify police for crowd control or disturbance</div>
+          <button class="alert-btn-inner">▶ Alert Police</button>
+        </div>
+        <div class="alert-card miss" onclick="missingAlert()">
+          <div class="alert-icon">🚨</div>
+          <div class="alert-title">Missing Person</div>
+          <div class="alert-desc">Broadcast missing devotee alert across temple</div>
+          <button class="alert-btn-inner">▶ Send Alert</button>
+        </div>
+      </div>
+      <div id="alertMsg"></div>
+    </div>
+
+    <!-- ══ PUBLIC VOICE ══════════════════════ -->
+    <div id="chat" class="page">
+      <div class="page-header">
+        <h2>Public Voice</h2>
+        <span class="page-sub">AI-filtered feedback channel</span>
+      </div>
+      <div class="chat-wrap">
+        <div class="card-label">Your Message</div>
+        <textarea id="msg" placeholder="Share your feedback, suggestion, or concern about the temple premises…"></textarea>
+        <br>
+        <button class="send-btn" onclick="sendMsg()">
+          <span>✉</span> Submit Message
+        </button>
+      </div>
+      <div id="chatBox"></div>
+    </div>
+
+  </main>
+</div><!-- /layout -->
+
+<!-- Toast notification -->
+<div id="toast">⚠ Inappropriate message blocked</div>
+
+<script src="script.js"></script>
+</body>
+</html>

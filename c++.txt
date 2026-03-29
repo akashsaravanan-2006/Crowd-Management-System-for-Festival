@@ -1,0 +1,155 @@
+#include <WiFi.h>
+#include <time.h>
+
+// 🔐 WIFI
+const char* ssid = "Akashsaravanan";
+const char* password = "123456789";
+
+WiFiServer server(80);
+
+// ⏰ TIME SERVER
+const char* ntpServer = "pool.ntp.org";
+
+// 🔌 PINS
+int entrySensor = 14;
+int exitSensor  = 27;
+int buzzer = 33;
+int button = 32;
+
+// 📊 DATA
+int count = 0;
+int entryTotal = 0;
+int exitTotal  = 0;
+
+String pastData = "";
+
+// ⏱ TIMERS
+unsigned long lastEntry = 0;
+unsigned long lastExit  = 0;
+
+// 🔘 BUTTON
+bool lastBtn = HIGH;
+
+// 🔔 BUZZER CONTROL
+bool alertTriggered = false;
+
+// 🔥 SENSOR FILTER
+bool detect(int pin){
+  if(digitalRead(pin) == LOW){
+    delay(40);
+    if(digitalRead(pin) == LOW){
+      return true;
+    }
+  }
+  return false;
+}
+
+void setup(){
+  Serial.begin(115200);
+
+  pinMode(entrySensor, INPUT_PULLUP);
+  pinMode(exitSensor, INPUT_PULLUP);
+  pinMode(button, INPUT_PULLUP);
+  pinMode(buzzer, OUTPUT);
+
+  // 🌐 WIFI CONNECT
+  WiFi.begin(ssid, password);
+
+  while(WiFi.status() != WL_CONNECTED){
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println("\nConnected!");
+  Serial.print("IP Address: ");
+  Serial.println(WiFi.localIP());
+
+  // ⏰ TIME INIT
+  configTime(0, 0, ntpServer);
+
+  server.begin();
+}
+
+void loop(){
+
+  // 🔹 ENTRY
+  if(detect(entrySensor) && millis()-lastEntry > 1000){
+    count++;
+    entryTotal++;
+    lastEntry = millis();
+  }
+
+  // 🔹 EXIT
+  if(detect(exitSensor) && millis()-lastExit > 1000){
+    if(count > 0){
+      count--;
+      exitTotal++;
+    }
+    lastExit = millis();
+  }
+
+  // 🔔 BUZZER (ONLY ONCE)
+  if(count > 15 && !alertTriggered){
+    digitalWrite(buzzer, HIGH);
+    delay(2000);
+    digitalWrite(buzzer, LOW);
+    alertTriggered = true;
+  }
+
+  if(count <= 15){
+    alertTriggered = false;
+  }
+
+  // 🔘 BUTTON RESET + STORE DATE DATA
+  bool current = digitalRead(button);
+
+  if(lastBtn == HIGH && current == LOW){
+
+    time_t now = time(nullptr);
+    struct tm *t = localtime(&now);
+
+    char date[20];
+    char day[20];
+
+    strftime(date, sizeof(date), "%d-%m-%Y", t);
+    strftime(day, sizeof(day), "%A", t);
+
+    // STORE: Date, Day, Total Count
+    String row = String(date) + "," + String(day) + "," + String(count) + ";";
+    pastData += row;
+
+    count = 0;
+    entryTotal = 0;
+    exitTotal = 0;
+
+    delay(300);
+  }
+
+  lastBtn = current;
+
+  // 🌐 WEB SERVER
+  WiFiClient client = server.available();
+
+  if(client){
+    client.readStringUntil('\r');
+    client.flush();
+
+    client.println("HTTP/1.1 200 OK");
+    client.println("Content-Type: text/plain");
+    client.println("Access-Control-Allow-Origin: *");
+    client.println();
+
+    // CURRENT DATA
+    client.print(count);
+    client.print(",");
+    client.print(entryTotal);
+    client.print(",");
+    client.print(exitTotal);
+
+    // PAST DATA
+    client.print("|");
+    client.print(pastData);
+
+    client.stop();
+  }
+}
